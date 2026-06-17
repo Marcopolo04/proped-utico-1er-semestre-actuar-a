@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Curso Propedéutico - Actuaría UAEMex</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/r.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        uaemex: {
+                            blue: '#003366',
+                            gold: '#C9A227',
+                            light: '#F0F4F8',
+                            accent: '#2563EB',
+                        },
+                    },
+                },
+            },
+        };
+    </script>
+    <style>
+        :root {
+            --primary: #003366;
+            --secondary: #C9A227;
+            --accent: #2563EB;
+            --success: #059669;
+            --warning: #D97706;
+            --danger: #DC2626;
+        }
+        * {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .module-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+        .module-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        .module-card.active {
+            border-color: var(--secondary);
+            box-shadow: 0 0 30px rgba(201, 162, 39, 0.15);
+        }
+        .code-block {
+            background: #1e1e1e;
+            border-radius: 12px;
+            overflow: hidden;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .code-header {
+            background: #2d2d2d;
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .code-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        .dot-red {
+            background: #ff5f56;
+        }
+        .dot-yellow {
+            background: #ffbd2e;
+        }
+        .dot-green {
+            background: #27c93f;
+        }
+        .quiz-option {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .quiz-option:hover {
+            background: rgba(37, 99, 235, 0.1);
+            border-color: var(--accent);
+        }
+        .quiz-option.selected {
+            background: rgba(37, 99, 235, 0.2);
+            border-color: var(--accent);
+        }
+        .quiz-option.correct {
+            background: rgba(5, 150, 105, 0.2);
+            border-color: var(--success);
+        }
+        .quiz-option.incorrect {
+            background: rgba(220, 38, 38, 0.2);
+            border-color: var(--danger);
+        }
+        .typing-effect::after {
+            content: '|';
+            animation: blink 1s infinite;
+        }
+        @keyframes blink {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0;
+            }
+        }
+        .float-animation {
+            animation: float 6s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+        .sidebar-item {
+            transition: all 0.2s ease;
+        }
+        .sidebar-item:hover,
+        .sidebar-item.active {
+            background: rgba(37, 99, 235, 0.1);
+            border-left: 3px solid var(--accent);
+        }
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            animation: confetti-fall 3s ease-out forwards;
+        }
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+        .skill-bar {
+            transition: width 1s ease;
+        }
+        .mascot-bubble {
+            position: relative;
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid rgba(201, 162, 39, 0.3);
+            border-radius: 16px;
+            padding: 16px;
+        }
+        .mascot-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 24px;
+            width: 16px;
+            height: 16px;
+            background: rgba(30, 41, 59, 0.9);
+            border-right: 1px solid rgba(201, 162, 39, 0.3);
+            border-bottom: 1px solid rgba(201, 162, 39, 0.3);
+            transform: rotate(45deg);
+        }
+        .topic-tag {
+            transition: all 0.2s ease;
+        }
+        .topic-tag:hover {
+            transform: scale(1.05);
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .scroll-indicator {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--secondary), var(--accent));
+            z-index: 100;
+            transition: width 0.1s ease;
+        }
+        .resource-card {
+            transition: all 0.2s ease;
+        }
+        .resource-card:hover {
+            transform: scale(1.02);
+            border-color: var(--accent);
+        }
+    </style>
+    <base target="_blank" />
+</head>
+<body>
+    <div class="scroll-indicator" id="scrollIndicator"></div>
+
+    <!-- Navbar -->
+    <nav class="fixed top-0 w-full z-50 glass-panel border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-uaemex-blue to-uaemex-gold flex items-center justify-center text-white font-bold text-lg">A</div>
+                    <div>
+                        <h1 class="font-bold text-lg text-white">Actuaría <span class="text-uaemex-gold">UAEMex</span></h1>
+                        <p class="text-xs text-slate-400">Curso Propedéutico</p>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center gap-6">
+                    <div class="flex items-center gap-2 bg-slate-800/50 rounded-full px-4 py-1.5">
+                        <span class="text-uaemex-gold text-lg">📚</span>
+                        <span class="text-sm font-medium" id="streakCount">Módulos: 0/6</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-sm font-bold">T</div>
+                        <span class="text-sm text-slate-300">Tutor Virtual</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="pt-24 pb-12 px-4 relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-br from-slate-900 via-slate-900 to-uaemex-blue/20"></div>
+        <div class="absolute top-20 right-10 w-72 h-72 bg-uaemex-gold/10 rounded-full blur-3xl float-animation"></div>
+        <div class="absolute bottom-10 left-10 w-96 h-96 bg-uaemex-blue/10 rounded-full blur-3xl float-animation" style="animation-delay: 2s;"></div>
+
+        <div class="max-w-7xl mx-auto relative z-10">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div class="space-y-6">
+                    <div class="inline-flex items-center gap-2 bg-uaemex-gold/10 border border-uaemex-gold/20 rounded-full px-4 py-1.5">
+                        <span class="w-2 h-2 rounded-full bg-uaemex-gold animate-pulse"></span>
+                        <span class="text-uaemex-gold text-sm font-medium">Nivelación 2026</span>
+                    </div>
+                    <h1 class="text-4xl md:text-6xl font-bold leading-tight">
+                        Curso Propedéutico <br />
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-uaemex-gold to-yellow-400">para Actuaría</span>
+                    </h1>
+                    <p class="text-lg text-slate-400 max-w-xl">
+                        Domina las bases de <strong>Cálculo Diferencial, Álgebra Superior, Programación, Contabilidad Financiera, Geometría Analítica y Matemáticas Financieras Avanzadas</strong> antes de iniciar tu primer semestre en la UAEMex.
+                    </p>
+                    <div class="flex flex-wrap gap-4">
+                        <button onclick="scrollToSection('modules')" class="px-8 py-3 bg-gradient-to-r from-uaemex-blue to-blue-600 text-white rounded-xl font-semibold hover:shadow-lg hover:shadow-blue-500/25 transition-all transform hover:scale-105">
+                            Comenzar Curso
+                        </button>
+                        <button onclick="scrollToSection('resources')" class="px-8 py-3 border border-slate-600 text-slate-300 rounded-xl font-semibold hover:bg-slate-800 transition-all">
+                            Recursos
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-6 pt-4">
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-white">6</div>
+                            <div class="text-xs text-slate-400">Módulos</div>
+                        </div>
+                        <div class="w-px h-8 bg-slate-700"></div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-white">30+</div>
+                            <div class="text-xs text-slate-400">Ejercicios</div>
+                        </div>
+                        <div class="w-px h-8 bg-slate-700"></div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-white">20+</div>
+                            <div class="text-xs text-slate-400">Recursos</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="relative">
+                    <div class="glass-panel rounded-2xl p-6 space-y-4">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-sm font-medium text-slate-400">Progreso General</span>
+                            <span class="text-sm font-bold text-uaemex-gold" id="overallProgress">0%</span>
+                        </div>
+                        <div class="w-full bg-slate-700 rounded-full h-2.5">
+                            <div class="bg-gradient-to-r from-uaemex-gold to-yellow-400 h-2.5 rounded-full skill-bar" style="width: 0%" id="progressBar"></div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3 mt-4">
+                            <div class="bg-slate-800/50 rounded-xl p-4 text-center">
+                                <div class="text-2xl font-bold text-blue-400">📐</div>
+                                <div class="text-xs text-slate-400 mt-1">Matemáticas</div>
+                            </div>
+                            <div class="bg-slate-800/50 rounded-xl p-4 text-center">
+                                <div class="text-2xl font-bold text-green-400">💻</div>
+                                <div class="text-xs text-slate-400 mt-1">Programación</div>
+                            </div>
+                        </div>
+                        <div class="mt-4 p-4 bg-uaemex-gold/5 border border-uaemex-gold/20 rounded-xl">
+                            <div class="flex items-start gap-3">
+                                <span class="text-2xl">🤖</span>
+                                <div>
+                                    <p class="text-sm font-medium text-uaemex-gold">Tutor Activo</p>
+                                    <p class="text-xs text-slate-400 mt-1 typing-effect" id="tutorMessage">¡Bienvenido! Soy tu tutor personal. Estoy aquí para guiarte en tu preparación...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Módulos -->
+    <section id="modules" class="py-16 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold mb-3">Módulos del <span class="text-uaemex-gold">Primer Semestre</span></h2>
+                <p class="text-slate-400 max-w-2xl mx-auto">Seis módulos que cubren las materias fundamentales del primer periodo de la Licenciatura en Actuaría de la UAEMex.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" id="modulesGrid">
+                <!-- Módulo 1: Cálculo Diferencial de una Variable -->
+                <div class="module-card glass-panel rounded-2xl p-6 border border-slate-700" onclick="selectModule(1)">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white font-bold text-lg">1</div>
+                        <div class="flex items-center gap-1">
+                            <span class="text-xs text-slate-400">Semana 1-2</span>
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Cálculo Diferencial de una Variable</h3>
+                    <p class="text-sm text-slate-400 mb-4">Límites, derivadas, reglas de derivación, aplicaciones en economía y finanzas.</p>
+                    <div class="flex flex-wrap gap-2 mb-4">
+                        <span class="topic-tag px-2 py-1 bg-blue-500/10 text-blue-400 text-xs rounded-lg border border-blue-500/20">Límites</span>
+                        <span class="topic-tag px-2 py-1 bg-blue-500/10 text-blue-400 text-xs rounded-lg border border-blue-500/20">Derivadas</span>
+                        <span class="topic-tag px-2 py-1 bg-blue-500/10 text-blue-400 text-xs rounded-lg border border-blue-500/20">Optimización</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <span class="text-xs text-slate-500">8 ejercicios</span>
+                        </div>
+                        <div class="w-20 bg-slate-700 rounded-full h-1.5">
+                            <div class="bg-blue-500 h-1.5 rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Módulo 2: Álgebra Superior -->
+                <div class="module-card glass-panel rounded-2xl p-6 border border-slate-700" onclick="selectModule(2)">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500 to-purple-600 flex items-center justify-center text-white font-bold text-lg">2</div>
+                        <div class="flex items-center gap-1">
+                            <span class="text-xs text-slate-400">Semana 3-4</span>
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Álgebra Superior</h3>
+                    <p class="text-sm text-slate-400 mb-4">Números complejos, polinomios, matrices, determinantes y sistemas de ecuaciones.</p>
+                    <div class="flex flex-wrap gap-2 mb-4">
+                        <span class="topic-tag px-2 py-1 bg-purple-500/10 text-purple-400 text-xs rounded-lg border border-purple-500/20">Complejos</span>
+                        <span class="topic-tag px-2 py-1 bg-purple-500/10 text-purple-400 text-xs rounded-lg border border-purple-500/20">Polinomios</span>
+                        <span class="topic-tag px-2 py-1 bg-purple-500/10 text-purple-400 text-xs rounded-lg border border-purple-500/20">Matrices</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <span class="text-xs text-slate-500">6 ejercicios</span>
+                        </div>
+                        <div class="w-20 bg-slate-700 rounded-full h-1.5">
+                            <div class="bg-purple-500 h-1.5 rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Módulo 3: Programación -->
+                <div class="module-card glass-panel rounded-2xl p-6 border border-slate-700" onclick="selectModule(3)">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-green-500 to-green-600 flex items-center justify-center text-white font-bold text-lg">3</div>
+                        <div class="flex items-center gap-1">
+                            <span class="text-xs text-slate-400">Semana 5-6</span>
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Programación</h3>
+                    <p class="text-sm text-slate-400 mb-4">Python: variables, estructuras de control, funciones, listas y primeros pasos en análisis de datos.</p>
+                    <div class="flex flex-wrap gap-2 mb-4">
+                        <span class="topic-tag px-2 py-1 bg-green-500/10 text-green-400 text-xs rounded-lg border border-green-500/20">Python</span>
+                        <span class="topic-tag px-2 py-1 bg-green-500/10 text-green-400 text-xs rounded-lg border border-green-500/20">Variables</span>
+                        <span class="topic-tag px-2 py-1 bg-green-500/10 text-green-400 text-xs rounded-lg border border-green-500/20">Funciones</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <span class="text-xs text-slate-500">10 ejercicios</span>
+                        </div>
+                        <div class="w-20 bg-slate-700 rounded-full h-1.5">
+                            <div class="bg-green-500 h-1.5 rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Módulo 4: Contabilidad Financiera -->
+                <div class="module-card glass-panel rounded-2xl p-6 border border-slate-700" onclick="selectModule(4)">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center text-white font-bold text-lg">4</div>
+                        <div class="flex items-center gap-1">
+                            <span class="text-xs text-slate-400">Semana 7-8</span>
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Contabilidad Financiera</h3>
+                    <p class="text-sm text-slate-400 mb-4">Ecuación contable, registros, estados financieros y su relación con la toma de decisiones.</p>
+                    <div class="flex flex-wrap gap-2 mb-4">
+                        <span class="topic-tag px-2 py-1 bg-orange-500/10 text-orange-400 text-xs rounded-lg border border-orange-500/20">Ecuación</span>
+                        <span class="topic-tag px-2 py-1 bg-orange-500/10 text-orange-400 text-xs rounded-lg border border-orange-500/20">Estados</span>
+                        <span class="topic-tag px-2 py-1 bg-orange-500/10 text-orange-400 text-xs rounded-lg border border-orange-500/20">Registros</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <span class="text-xs text-slate-500">5 ejercicios</span>
+                        </div>
+                        <div class="w-20 bg-slate-700 rounded-full h-1.5">
+                            <div class="bg-orange-500 h-1.5 rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Módulo 5: Geometría Analítica -->
+                <div class="module-card glass-panel rounded-2xl p-6 border border-slate-700" onclick="selectModule(5)">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-red-500 to-red-600 flex items-center justify-center text-white font-bold text-lg">5</div>
+                        <div class="flex items-center gap-1">
+                            <span class="text-xs text-slate-400">Semana 9-10</span>
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Geometría Analítica</h3>
+                    <p class="text-sm text-slate-400 mb-4">Sistema de coordenadas, rectas, cónicas, transformaciones y aplicaciones en modelos económicos.</p>
+                    <div class="flex flex-wrap gap-2 mb-4">
+                        <span class="topic-tag px-2 py-1 bg-red-500/10 text-red-400 text-xs rounded-lg border border-red-500/20">Coordenadas</span>
+                        <span class="topic-tag px-2 py-1 bg-red-500/10 text-red-400 text-xs rounded-lg border border-red-500/20">Cónicas</span>
+                        <span class="topic-tag px-2 py-1 bg-red-500/10 text-red-400 text-xs rounded-lg border border-red-500/20">Rectas</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <span class="text-xs text-slate-500">5 ejercicios</span>
+                        </div>
+                        <div class="w-20 bg-slate-700 rounded-full h-1.5">
+                            <div class="bg-red-500 h-1.5 rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Módulo 6: Matemáticas Financieras Avanzadas -->
+                <div class="module-card glass-panel rounded-2xl p-6 border border-slate-700 md:col-span-2 lg:col-span-1" onclick="selectModule(6)">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-teal-500 to-teal-600 flex items-center justify-center text-white font-bold text-lg">6</div>
+                        <div class="flex items-center gap-1">
+                            <span class="text-xs text-slate-400">Semana 11-12</span>
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Matemáticas Financieras Avanzadas</h3>
+                    <p class="text-sm text-slate-400 mb-4">Interés compuesto, anualidades, amortizaciones, bonos, valuación de flujos y análisis de inversiones.</p>
+                    <div class="flex flex-wrap gap-2 mb-4">
+                        <span class="topic-tag px-2 py-1 bg-teal-500/10 text-teal-400 text-xs rounded-lg border border-teal-500/20">Interés</span>
+                        <span class="topic-tag px-2 py-1 bg-teal-500/10 text-teal-400 text-xs rounded-lg border border-teal-500/20">Anualidades</span>
+                        <span class="topic-tag px-2 py-1 bg-teal-500/10 text-teal-400 text-xs rounded-lg border border-teal-500/20">Bonos</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <span class="text-xs text-slate-500">6 ejercicios</span>
+                        </div>
+                        <div class="w-20 bg-slate-700 rounded-full h-1.5">
+                            <div class="bg-teal-500 h-1.5 rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contenido del Módulo Seleccionado -->
+    <section id="moduleContent" class="py-16 px-4 hidden">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex items-center gap-4 mb-8">
+                <button onclick="closeModule()" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                </button>
+                <h2 class="text-2xl font-bold" id="moduleTitle">Módulo 1: Cálculo Diferencial de una Variable</h2>
+            </div>
+
+            <div class="grid lg:grid-cols-4 gap-6">
+                <div class="lg:col-span-1 space-y-2" id="topicSidebar"></div>
+                <div class="lg:col-span-3 space-y-6">
+                    <div class="glass-panel rounded-2xl p-6 border border-uaemex-gold/20">
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-full bg-gradient-to-br from-uaemex-gold to-yellow-500 flex items-center justify-center text-2xl flex-shrink-0">🎓</div>
+                            <div class="flex-1">
+                                <div class="mascot-bubble mb-2">
+                                    <p class="text-sm text-slate-300" id="tutorModuleMessage">¡Bienvenido al módulo! Te guiaré a través de los conceptos clave...</p>
+                                </div>
+                                <div class="flex items-center gap-2 text-xs text-slate-500">
+                                    <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                                    <span>Tutor Activo</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel rounded-2xl p-6" id="theoryContent"></div>
+
+                    <div class="glass-panel rounded-2xl p-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-xl font-bold">Ejercicios Prácticos</h3>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs text-slate-400">Dificultad:</span>
+                                <div class="flex gap-1">
+                                    <span class="w-2 h-2 rounded-full bg-green-500"></span>
+                                    <span class="w-2 h-2 rounded-full bg-yellow-500"></span>
+                                    <span class="w-2 h-2 rounded-full bg-slate-600"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="exercisesList" class="space-y-4"></div>
+                    </div>
+
+                    <div class="glass-panel rounded-2xl p-6">
+                        <h3 class="text-xl font-bold mb-4">Evaluación de Conocimientos</h3>
+                        <div id="quizContainer" class="space-y-6"></div>
+                    </div>
+
+                    <!-- Recursos adicionales del módulo -->
+                    <div class="glass-panel rounded-2xl p-6">
+                        <h3 class="text-xl font-bold mb-4">📚 Recursos Recomendados</h3>
+                        <div id="resourcesList" class="grid md:grid-cols-2 gap-4"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Recursos Generales -->
+    <section id="resources" class="py-16 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold mb-3">Recursos y <span class="text-uaemex-gold">Material de Apoyo</span></h2>
+                <p class="text-slate-400 max-w-2xl mx-auto">Libros, sitios web, canales de YouTube y cursos gratuitos para reforzar tu aprendizaje.</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="glass-panel rounded-2xl p-6 resource-card border border-slate-700">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-blue-500/20 flex items-center justify-center text-blue-400 text-xl">📖</div>
+                        <h3 class="text-lg font-bold">Matemáticas</h3>
+                    </div>
+                    <div class="space-y-3 text-sm">
+                        <a href="https://www.khanacademy.org/math/calculus" target="_blank" class="block text-slate-400 hover:text-blue-400 transition-colors">Khan Academy: Cálculo</a>
+                        <a href="https://www.khanacademy.org/math/linear-algebra" target="_blank" class="block text-slate-400 hover:text-blue-400 transition-colors">Khan Academy: Álgebra Lineal</a>
+                        <a href="https://www.geogebra.org/" target="_blank" class="block text-slate-400 hover:text-blue-400 transition-colors">GeoGebra (Geometría)</a>
+                        <a href="https://www.youtube.com/c/3blue1brown" target="_blank" class="block text-slate-400 hover:text-blue-400 transition-colors">3Blue1Brown</a>
+                    </div>
+                </div>
+
+                <div class="glass-panel rounded-2xl p-6 resource-card border border-slate-700">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-green-500/20 flex items-center justify-center text-green-400 text-xl">💻</div>
+                        <h3 class="text-lg font-bold">Programación</h3>
+                    </div>
+                    <div class="space-y-3 text-sm">
+                        <a href="https://www.kaggle.com/learn/intro-to-programming" target="_blank" class="block text-slate-400 hover:text-green-400 transition-colors">Kaggle Learn: Python</a>
+                        <a href="https://www.kaggle.com/learn/pandas" target="_blank" class="block text-slate-400 hover:text-green-400 transition-colors">Kaggle Learn: Pandas</a>
+                        <a href="https://cs50.harvard.edu/python/2022/" target="_blank" class="block text-slate-400 hover:text-green-400 transition-colors">Harvard CS50P</a>
+                        <a href="https://www.w3schools.com/python/" target="_blank" class="block text-slate-400 hover:text-green-400 transition-colors">W3Schools Python</a>
+                    </div>
+                </div>
+
+                <div class="glass-panel rounded-2xl p-6 resource-card border border-slate-700">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-orange-500/20 flex items-center justify-center text-orange-400 text-xl">💰</div>
+                        <h3 class="text-lg font-bold">Finanzas y Contabilidad</h3>
+                    </div>
+                    <div class="space-y-3 text-sm">
+                        <a href="https://www.khanacademy.org/economics-finance-domain" target="_blank" class="block text-slate-400 hover:text-orange-400 transition-colors">Khan Academy: Economía</a>
+                        <a href="https://www.investopedia.com/" target="_blank" class="block text-slate-400 hover:text-orange-400 transition-colors">Investopedia</a>
+                        <a href="https://www.accountingcoach.com/" target="_blank" class="block text-slate-400 hover:text-orange-400 transition-colors">Accounting Coach</a>
+                        <a href="https://www.youtube.com/c/ContabilidadYT" target="_blank" class="block text-slate-400 hover:text-orange-400 transition-colors">Contabilidad en YouTube</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dashboard de Progreso -->
+    <section id="dashboard" class="py-16 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold mb-3">Tu <span class="text-uaemex-gold">Progreso</span></h2>
+                <p class="text-slate-400">Seguimiento de tu avance en el curso propedéutico.</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-6 mb-8">
+                <div class="glass-panel rounded-2xl p-6 text-center">
+                    <div class="relative w-24 h-24 mx-auto mb-4">
+                        <svg class="progress-ring w-24 h-24" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="45" fill="none" stroke="#1e293b" stroke-width="8" />
+                            <circle cx="50" cy="50" r="45" fill="none" stroke="#2563EB" stroke-width="8" stroke-dasharray="283" stroke-dashoffset="283" stroke-linecap="round" class="progress-ring-circle" id="mathRing" />
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <span class="text-xl font-bold text-blue-400" id="mathScore">0%</span>
+                        </div>
+                    </div>
+                    <h3 class="font-bold mb-1">Matemáticas</h3>
+                    <p class="text-xs text-slate-500">(Cálculo + Álgebra + Geometría)</p>
+                </div>
+
+                <div class="glass-panel rounded-2xl p-6 text-center">
+                    <div class="relative w-24 h-24 mx-auto mb-4">
+                        <svg class="progress-ring w-24 h-24" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="45" fill="none" stroke="#1e293b" stroke-width="8" />
+                            <circle cx="50" cy="50" r="45" fill="none" stroke="#059669" stroke-width="8" stroke-dasharray="283" stroke-dashoffset="283" stroke-linecap="round" class="progress-ring-circle" id="progRing" />
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <span class="text-xl font-bold text-green-400" id="progScore">0%</span>
+                        </div>
+                    </div>
+                    <h3 class="font-bold mb-1">Programación</h3>
+                    <p class="text-xs text-slate-500">Python básico</p>
+                </div>
+
+                <div class="glass-panel rounded-2xl p-6 text-center">
+                    <div class="relative w-24 h-24 mx-auto mb-4">
+                        <svg class="progress-ring w-24 h-24" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="45" fill="none" stroke="#1e293b" stroke-width="8" />
+                            <circle cx="50" cy="50" r="45" fill="none" stroke="#C9A227" stroke-width="8" stroke-dasharray="283" stroke-dashoffset="283" stroke-linecap="round" class="progress-ring-circle" id="finRing" />
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <span class="text-xl font-bold text-uaemex-gold" id="finScore">0%</span>
+                        </div>
+                    </div>
+                    <h3 class="font-bold mb-1">Finanzas y Contabilidad</h3>
+                    <p class="text-xs text-slate-500">Fundamentos</p>
+                </div>
+            </div>
+
+            <div class="glass-panel rounded-2xl p-6">
+                <h3 class="font-bold mb-4">Actividad de Estudio (Últimos 30 días)</h3>
+                <div class="grid grid-cols-7 gap-2" id="activityHeatmap"></div>
+                <div class="flex items-center gap-4 mt-4 text-xs text-slate-500">
+                    <span>Menos</span>
+                    <div class="flex gap-1">
+                        <div class="w-3 h-3 rounded bg-slate-800"></div>
+                        <div class="w-3 h-3 rounded bg-green-900/50"></div>
+                        <div class="w-3 h-3 rounded bg-green-700/50"></div>
+                        <div class="w-3 h-3 rounded bg-green-500/50"></div>
+                        <div class="w-3 h-3 rounded bg-green-400"></div>
+                    </div>
+                    <span>Más</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800 py-12 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid md:grid-cols-3 gap-8">
+                <div>
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-uaemex-blue to-uaemex-gold flex items-center justify-center text-white font-bold">A</div>
+                        <div>
+                            <h3 class="font-bold">Actuaría UAEMex</h3>
+                            <p class="text-xs text-slate-500">Curso Propedéutico</p>
+                        </div>
+                    </div>
+                    <p class="text-sm text-slate-500">Programa de nivelación para estudiantes de nuevo ingreso a la Licenciatura en Actuaría de la UAEMex.</p>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">Enlaces Rápidos</h4>
+                    <div class="space-y-2 text-sm">
+                        <a href="#modules" class="block text-slate-400 hover:text-uaemex-gold transition-colors">Módulos</a>
+                        <a href="#resources" class="block text-slate-400 hover:text-uaemex-gold transition-colors">Recursos</a>
+                        <a href="#dashboard" class="block text-slate-400 hover:text-uaemex-gold transition-colors">Mi Progreso</a>
+                        <a href="http://denms.uaemex.mx/exporientavirtual/" target="_blank" class="block text-slate-400 hover:text-uaemex-gold transition-colors">UAEMex Virtual</a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">Contacto UAEMex</h4>
+                    <div class="space-y-2 text-sm text-slate-500">
+                        <p>Facultad de Economía - Actuaría</p>
+                        <p>Toluca, Estado de México</p>
+                        <p>denms.uaemex.mx</p>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-slate-800 mt-8 pt-8 text-center text-sm text-slate-600">
+                <p>Curso orientativo basado en el plan de estudios de la UAEMex. Se recomienda complementar con la bibliografía oficial.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Función auxiliar para obtener elementos DOM con verificación
+        function safeGetElement(id) {
+            var el = document.getElementById(id);
+            if (!el) {
+                console.error('Elemento con id "' + id + '" no encontrado.');
+                throw new Error('Elemento "' + id + '" no existe.');
+            }
+            return el;
+        }
+
+        // Datos de los módulos (6 materias del primer semestre)
+        var modulesData = {
+            1: {
+                title: "Módulo 1: Cálculo Diferencial de una Variable",
+                tutorMessage: "El cálculo diferencial es la base de todo modelo financiero y actuarial. Veremos límites, derivadas y su interpretación en economía y finanzas.",
+                topics: [
+                    { name: "Límites y Continuidad", content: "El concepto de límite es fundamental para entender la derivada. En actuaría, los límites aparecen en modelos de crecimiento de primas y en tasas de interés instantáneas. Estudiaremos límites de funciones, límites laterales y la noción de continuidad." },
+                    { name: "Derivadas y sus Reglas", content: "La derivada mide la tasa de cambio. En economía, la derivada de una función de utilidad nos da la utilidad marginal; en finanzas, la sensibilidad de un precio ante cambios en variables. Abordaremos la definición formal y las reglas de derivación." },
+                    { name: "Aplicaciones: Optimización", content: "Encontrar máximos y mínimos es clave para optimizar primas, minimizar riesgos o maximizar beneficios. Las derivadas nos permiten resolver estos problemas mediante el criterio de la primera y segunda derivada." },
+                    { name: "Derivadas Parciales", content: "Para funciones de varias variables (como una función de producción), usamos derivadas parciales. Son esenciales en modelos actuariales multivariados y en el análisis de sensibilidad." }
+                ],
+                exercises: [{
+                    title: "Límite de una función racional",
+                    difficulty: 1,
+                    description: "Calcula el límite de (x² - 4)/(x - 2) cuando x → 2.",
+                    code: "# Python con sympy\nimport sympy as sp\nx = sp.Symbol('x')\nf = (x**2 - 4)/(x - 2)\nlimite = sp.limit(f, x, 2)\nprint(limite)  # Output: 4"
+                }, {
+                    title: "Derivada de una función polinomial",
+                    difficulty: 1,
+                    description: "Deriva f(x) = 3x³ - 5x² + 2x - 7.",
+                    code: "import sympy as sp\nx = sp.Symbol('x')\nf = 3*x**3 - 5*x**2 + 2*x - 7\nderivada = sp.diff(f, x)\nprint(derivada)  # Output: 9*x**2 - 10*x + 2"
+                }, {
+                    title: "Optimización de utilidad",
+                    difficulty: 2,
+                    description: "La utilidad de un asegurado está dada por U(x) = -x² + 100x - 200, donde x es la prima. Encuentra la prima que maximiza la utilidad.",
+                    code: "import sympy as sp\nx = sp.Symbol('x')\nU = -x**2 + 100*x - 200\ndU = sp.diff(U, x)\nx_opt = sp.solve(dU, x)[0]\nprint(f'Prima óptima: {x_opt}')  # Output: 50"
+                }],
+                quiz: [{
+                    question: "¿Cuál es la derivada de f(x) = ln(x)?",
+                    options: ["1/x", "x", "e^x", "1"],
+                    correct: 0,
+                    explanation: "La derivada del logaritmo natural es 1/x. En actuaría, esta derivada aparece en modelos de crecimiento continuo."
+                }, {
+                    question: "El límite de (1 + 1/n)^n cuando n → ∞ es:",
+                    options: ["1", "e", "∞", "0"],
+                    correct: 1,
+                    explanation: "Este es el famoso límite que define el número de Euler, base de los logaritmos naturales, usado en capitalización continua."
+                }, {
+                    question: "Si la función de costo es C(x) = 0.5x² + 10x + 100, el costo marginal en x=10 es:",
+                    options: ["20", "10", "15", "25"],
+                    correct: 0,
+                    explanation: "El costo marginal es la derivada C'(x) = x + 10. Evaluando en x=10: C'(10) = 20."
+                }],
+                resources: [
+                    { name: "Khan Academy: Cálculo", url: "https://www.khanacademy.org/math/calculus" },
+                    { name: "Libro: Cálculo de Stewart", url: "https://www.amazon.com/Calculus-James-Stewart/dp/0538497815" },
+                    { name: "Videos: 3Blue1Brown (Esencia del cálculo)", url: "https://www.youtube.com/playlist?list=PL0-GT3co4r2wlh6UHTUeQsrf3mlS2lk6x" }
+                ]
+            },
+            2: {
+                title: "Módulo 2: Álgebra Superior",
+                tutorMessage: "El álgebra superior es el lenguaje de las estructuras matemáticas. Veremos números complejos, polinomios, matrices y sistemas de ecuaciones, fundamentales para modelar problemas actuariales.",
+                topics: [
+                    { name: "Números Complejos", content: "Los números complejos son esenciales en el análisis de señales y en la resolución de ecuaciones polinomiales. En actuaría, aparecen en modelos de series de tiempo y en la transformada de Fourier." },
+                    { name: "Polinomios y Factorización", content: "Los polinomios modelan funciones de costo, utilidad y demanda. La factorización es clave para resolver ecuaciones y simplificar expresiones." },
+                    { name: "Matrices y Determinantes", content: "Las matrices organizan datos tabulares. El determinante mide la 'escala' de una transformación lineal y aparece en problemas de cambio de variable en integración." },
+                    { name: "Sistemas de Ecuaciones Lineales", content: "Resolver sistemas es común en la estimación de parámetros (mínimos cuadrados) y en modelos lineales generalizados (GLM)." }
+                ],
+                exercises: [{
+                    title: "Operaciones con números complejos",
+                    difficulty: 1,
+                    description: "Dados z1 = 3 + 4i y z2 = 1 - 2i, calcula z1 + z2 y z1 * z2.",
+                    code: "# Python con complex\nz1 = complex(3, 4)\nz2 = complex(1, -2)\nprint(z1 + z2)  # (4+2j)\nprint(z1 * z2)  # (11-2j)"
+                }, {
+                    title: "Multiplicación de matrices",
+                    difficulty: 2,
+                    description: "Dadas A = [[1,2],[3,4]] y B = [[5,6],[7,8]], calcula A · B.",
+                    code: "import numpy as np\nA = np.array([[1,2],[3,4]])\nB = np.array([[5,6],[7,8]])\nprint(np.dot(A, B))  # Output: [[19 22],[43 50]]"
+                }, {
+                    title: "Resolver sistema de ecuaciones",
+                    difficulty: 2,
+                    description: "Resuelve el sistema: 2x + y = 5, x - y = 1.",
+                    code: "import numpy as np\nA = np.array([[2,1],[1,-1]])\nb = np.array([5,1])\nx = np.linalg.solve(A, b)\nprint(x)  # Output: [2. 1.]"
+                }],
+                quiz: [{
+                    question: "¿Cuál es el determinante de la matriz identidad 2x2?",
+                    options: ["0", "1", "2", "-1"],
+                    correct: 1,
+                    explanation: "El determinante de la identidad es siempre 1, independientemente de la dimensión."
+                }, {
+                    question: "El producto de (3 + 2i) y (1 - i) es:",
+                    options: ["5 - i", "5 + i", "1 + 5i", "1 - 5i"],
+                    correct: 0,
+                    explanation: "(3+2i)(1-i) = 3 - 3i + 2i - 2i² = 3 - i + 2 = 5 - i."
+                }, {
+                    question: "Si A es una matriz 3x3 con determinante 2, ¿cuánto vale det(2A)?",
+                    options: ["4", "8", "16", "32"],
+                    correct: 2,
+                    explanation: "Para una matriz n×n, det(kA) = k^n * det(A). En este caso, 2^3 * 2 = 8*2 = 16."
+                }],
+                resources: [
+                    { name: "Khan Academy: Álgebra Lineal", url: "https://www.khanacademy.org/math/linear-algebra" },
+                    { name: "Libro: Álgebra Lineal de Strang", url: "https://math.mit.edu/~gs/linearalgebra/" },
+                    { name: "Videos: 3Blue1Brown (Esencia del álgebra lineal)", url: "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab" }
+                ]
+            },
+            3: {
+                title: "Módulo 3: Programación",
+                tutorMessage: "Python es el lenguaje preferido en ciencia de datos y finanzas cuantitativas. Aprenderás a escribir código limpio y estructurado, esencial para cualquier actuario moderno.",
+                topics: [
+                    { name: "Variables y Tipos de Datos", content: "En Python, las variables son contenedores. Usamos int, float, str, bool. En actuaría, manejamos edades, primas, nombres de pólizas y estados booleanos." },
+                    { name: "Estructuras de Control", content: "if/elif/else y bucles (for, while) nos permiten tomar decisiones y repetir procesos, como calcular reservas para cada póliza o simular escenarios." },
+                    { name: "Funciones", content: "Las funciones encapsulan lógica reutilizable. Ejemplo: función que calcula el valor presente de una anualidad o la prima de un seguro." },
+                    { name: "Listas y Diccionarios", content: "Estructuras de datos para almacenar colecciones de información. Un portfolio de pólizas puede ser una lista de diccionarios con los atributos de cada asegurado." }
+                ],
+                exercises: [{
+                    title: "Cálculo de media de una lista",
+                    difficulty: 1,
+                    description: "Escribe una función que reciba una lista de números y devuelva su media.",
+                    code: "def media(lista):\n    if not lista:\n        return 0\n    return sum(lista) / len(lista)\n\nprint(media([10, 20, 30, 40]))  # Output: 25.0"
+                }, {
+                    title: "Contar primas mayores a 1000",
+                    difficulty: 1,
+                    description: "Dada una lista de primas, cuenta cuántas superan 1000.",
+                    code: "primas = [800, 1200, 950, 1500, 1100]\ncontador = sum(1 for p in primas if p > 1000)\nprint(contador)  # Output: 3"
+                }, {
+                    title: "Función de descuento",
+                    difficulty: 2,
+                    description: "Crea una función que devuelva el valor presente de un flujo futuro dado monto, tasa y años.",
+                    code: "def valor_presente(monto, tasa, años):\n    return monto / ((1 + tasa) ** años)\n\nprint(valor_presente(1000, 0.05, 3))  # Output: 863.84"
+                }],
+                quiz: [{
+                    question: "¿Qué tipo de dato es True en Python?",
+                    options: ["int", "float", "bool", "str"],
+                    correct: 2,
+                    explanation: "True y False son valores booleanos, usados en condiciones lógicas."
+                }, {
+                    question: "¿Cuál es la salida de print(2 ** 3)?",
+                    options: ["6", "8", "9", "5"],
+                    correct: 1,
+                    explanation: "El operador ** es exponenciación: 2^3 = 8."
+                }, {
+                    question: "¿Qué función se usa para obtener la longitud de una lista?",
+                    options: ["len()", "length()", "size()", "count()"],
+                    correct: 0,
+                    explanation: "len() es la función correcta en Python para obtener el tamaño de una lista."
+                }],
+                resources: [
+                    { name: "Kaggle Learn: Python", url: "https://www.kaggle.com/learn/python" },
+                    { name: "Libro: Automate the Boring Stuff", url: "https://automatetheboringstuff.com/" },
+                    { name: "CS50P Harvard", url: "https://cs50.harvard.edu/python/2022/" }
+                ]
+            },
+            4: {
+                title: "Módulo 4: Contabilidad Financiera",
+                tutorMessage: "La contabilidad financiera es el lenguaje de los negocios. Como actuario, entenderás los estados financieros y su relación con la evaluación de riesgos y la toma de decisiones.",
+                topics: [
+                    { name: "Ecuación Contable", content: "Activo = Pasivo + Capital. Es la base de todo registro contable. En seguros, el activo son las inversiones, el pasivo son las reservas técnicas y el capital es el patrimonio de la aseguradora." },
+                    { name: "Registro de Transacciones", content: "Partida doble: cada transacción afecta al menos dos cuentas. Ejemplo: cobro de prima: aumenta efectivo (activo) y aumenta ingresos por primas (capital)." },
+                    { name: "Estados Financieros", content: "Balance general, estado de resultados, estado de flujos de efectivo. El actuario utiliza estos estados para evaluar la solvencia de una aseguradora y su capacidad para cumplir con sus obligaciones." },
+                    { name: "Razones Financieras", content: "Indicadores como liquidez, solvencia, rentabilidad. Son clave en el análisis de riesgo de crédito y en la calificación de aseguradoras." }
+                ],
+                exercises: [{
+                    title: "Ecuación contable",
+                    difficulty: 1,
+                    description: "Si una empresa tiene activos por $100,000 y pasivos por $60,000, ¿cuánto es el capital?",
+                    code: "activos = 100000\npasivos = 60000\ncapital = activos - pasivos\nprint(capital)  # Output: 40000"
+                }, {
+                    title: "Registro de prima",
+                    difficulty: 1,
+                    description: "Una aseguradora cobra una prima de $5,000 en efectivo. ¿Cómo se registra?",
+                    code: "# Aumenta efectivo (activo) y aumenta ingreso por primas (capital)\nprint('Debe: Efectivo $5,000')\nprint('Haber: Ingresos por primas $5,000')"
+                }, {
+                    title: "Cálculo de razón de solvencia",
+                    difficulty: 2,
+                    description: "Si el capital es $40,000 y los activos totales $100,000, la razón de solvencia es capital/activos.",
+                    code: "capital = 40000\nactivos = 100000\nsolvencia = capital / activos\nprint(f'Solvencia: {solvencia:.2%}')  # Output: 40.00%"
+                }],
+                quiz: [{
+                    question: "La ecuación contable fundamental es:",
+                    options: ["Activo = Pasivo + Capital", "Activo = Pasivo - Capital", "Capital = Activo + Pasivo",
+                        "Pasivo = Activo + Capital"
+                    ],
+                    correct: 0,
+                    explanation: "Es la base de la contabilidad: los recursos (activo) son financiados por deuda (pasivo) y aportes de los dueños (capital)."
+                }, {
+                    question: "¿Qué estado financiero muestra la utilidad o pérdida de un período?",
+                    options: ["Balance general", "Estado de resultados", "Estado de flujos de efectivo",
+                        "Notas a los estados"
+                    ],
+                    correct: 1,
+                    explanation: "El estado de resultados resume ingresos y gastos, mostrando la utilidad neta."
+                }, {
+                    question: "Si una empresa tiene un pasivo total de $80,000 y un capital de $20,000, ¿cuánto es el activo?",
+                    options: ["$60,000", "$80,000", "$100,000", "$120,000"],
+                    correct: 2,
+                    explanation: "Activo = Pasivo + Capital = 80,000 + 20,000 = 100,000."
+                }],
+                resources: [
+                    { name: "Khan Academy: Contabilidad", url: "https://www.khanacademy.org/economics-finance-domain/core-finance/accounting" },
+                    { name: "Investopedia - Accounting", url: "https://www.investopedia.com/terms/a/accounting.asp" },
+                    { name: "Libro: Contabilidad para Dummies", url: "https://www.dummies.com/book/business-careers-money/personal-finance/accounting/accounting-for-dummies-6th-edition-281984/" }
+                ]
+            },
+            5: {
+                title: "Módulo 5: Geometría Analítica",
+                tutorMessage: "La geometría analítica conecta el álgebra con la geometría. Veremos sistemas de coordenadas, rectas, cónicas y transformaciones, herramientas esenciales para la visualización de datos y modelos económicos.",
+                topics: [
+                    { name: "Sistema de Coordenadas", content: "El plano cartesiano y la representación de puntos. La distancia entre puntos y el punto medio. Base para la representación gráfica de funciones y datos." },
+                    { name: "La Recta", content: "Ecuaciones de la recta: pendiente, punto-pendiente, general. Aplicaciones en la estimación de tendencias y en la regresión lineal." },
+                    { name: "Cónicas", content: "Circunferencia, elipse, parábola e hipérbola. Sus ecuaciones y aplicaciones en modelos de optimización y en la teoría de carteras." },
+                    { name: "Transformaciones Geométricas", content: "Traslaciones, rotaciones y escalamientos. Útiles en el análisis de datos y en la visualización de resultados actuariales." }
+                ],
+                exercises: [{
+                    title: "Distancia entre dos puntos",
+                    difficulty: 1,
+                    description: "Calcula la distancia entre los puntos A(2,3) y B(5,7).",
+                    code: "import math\ndef distancia(x1, y1, x2, y2):\n    return math.sqrt((x2 - x1)**2 + (y2 - y1)**2)\n\nprint(distancia(2,3,5,7))  # Output: 5.0"
+                }, {
+                    title: "Ecuación de la recta",
+                    difficulty: 2,
+                    description: "Encuentra la ecuación de la recta que pasa por (1,2) y (3,6).",
+                    code: "def recta(x1, y1, x2, y2):\n    m = (y2 - y1) / (x2 - x1)\n    b = y1 - m * x1\n    return f'y = {m}x + {b}'\n\nprint(recta(1,2,3,6))  # Output: y = 2.0x + 0.0"
+                }, {
+                    title: "Ecuación de la circunferencia",
+                    difficulty: 2,
+                    description: "Encuentra la ecuación de la circunferencia con centro en (0,0) y radio 5.",
+                    code: "def circunferencia(h, k, r):\n    return f'(x - {h})² + (y - {k})² = {r}²'\n\nprint(circunferencia(0,0,5))  # Output: x² + y² = 25"
+                }],
+                quiz: [{
+                    question: "La distancia entre los puntos (1,2) y (4,6) es:",
+                    options: ["3", "4", "5", "6"],
+                    correct: 2,
+                    explanation: "Distancia = √((4-1)² + (6-2)²) = √(9 + 16) = √25 = 5."
+                }, {
+                    question: "La ecuación de una recta con pendiente 2 y que pasa por (0,3) es:",
+                    options: ["y = 2x + 3", "y = 3x + 2", "y = 2x - 3", "y = -2x + 3"],
+                    correct: 0,
+                    explanation: "Usando la forma punto-pendiente: y - 3 = 2(x - 0) → y = 2x + 3."
+                }, {
+                    question: "¿Qué cónica tiene ecuación x²/9 + y²/4 = 1?",
+                    options: ["Circunferencia", "Elipse", "Parábola", "Hipérbola"],
+                    correct: 1,
+                    explanation: "Es la ecuación de una elipse centrada en el origen con semiejes 3 y 2."
+                }],
+                resources: [
+                    { name: "Khan Academy: Geometría Analítica", url: "https://www.khanacademy.org/math/geometry" },
+                    { name: "GeoGebra", url: "https://www.geogebra.org/" },
+                    { name: "Libro: Geometría Analítica de Lehmann", url: "https://www.amazon.com/Geometr%C3%ADa-Anal%C3%ADtica-Charles-H-Lehmann/dp/9681803089" }
+                ]
+            },
+            6: {
+                title: "Módulo 6: Matemáticas Financieras Avanzadas",
+                tutorMessage: "Las matemáticas financieras son el corazón de la valuación de activos y pasivos. Veremos interés compuesto, anualidades, amortizaciones, bonos y análisis de inversiones.",
+                topics: [
+                    { name: "Interés Compuesto", content: "El interés compuesto es la base de la capitalización. Fórmula: VF = VP(1 + i)^n. Esencial para el cálculo de primas y reservas." },
+                    { name: "Anualidades", content: "Series de pagos iguales en intervalos regulares. Anualidades vencidas y anticipadas. Aplicación en el cálculo de pensiones y amortizaciones." },
+                    { name: "Amortizaciones", content: "Sistemas de amortización: francés, alemán y americano. Utilizados en créditos hipotecarios y en la estructuración de deuda." },
+                    { name: "Bonos y Valuación", content: "Valuación de bonos: cupones, rendimiento al vencimiento, duración y convexidad. Herramientas clave para el análisis de inversiones en renta fija." }
+                ],
+                exercises: [{
+                    title: "Valor futuro con interés compuesto",
+                    difficulty: 1,
+                    description: "Calcula el valor futuro de $1,000 al 5% anual durante 3 años.",
+                    code: "def valor_futuro(vp, tasa, años):\n    return vp * (1 + tasa) ** años\n\nprint(valor_futuro(1000, 0.05, 3))  # Output: 1157.625"
+                }, {
+                    title: "Valor presente de una anualidad",
+                    difficulty: 2,
+                    description: "Calcula el valor presente de una anualidad de $500 anuales durante 5 años al 6%.",
+                    code: "def vp_anualidad(pago, tasa, n):\n    return pago * (1 - (1 + tasa) ** -n) / tasa\n\nprint(vp_anualidad(500, 0.06, 5))  # Output: 2106.18"
+                }, {
+                    title: "Pago mensual de un préstamo",
+                    difficulty: 2,
+                    description: "Calcula el pago mensual de un préstamo de $100,000 a 10 años al 12% anual.",
+                    code: "def pago_mensual(monto, tasa_anual, años):\n    tasa_mensual = tasa_anual / 12\n    n = años * 12\n    return monto * tasa_mensual / (1 - (1 + tasa_mensual) ** -n)\n\nprint(pago_mensual(100000, 0.12, 10))  # Output: 1434.71"
+                }],
+                quiz: [{
+                    question: "El valor futuro de $1,000 al 10% anual durante 2 años es:",
+                    options: ["$1,100", "$1,200", "$1,210", "$1,210"],
+                    correct: 2,
+                    explanation: "VF = 1000(1.10)² = 1000(1.21) = $1,210."
+                }, {
+                    question: "Una anualidad es una serie de pagos:",
+                    options: ["Aleatorios", "Iguales y a intervalos regulares", "Crecientes", "Decrecientes"],
+                    correct: 1,
+                    explanation: "Una anualidad se caracteriza por pagos iguales realizados a intervalos regulares."
+                }, {
+                    question: "La duración de un bono mide:",
+                    options: ["Su rendimiento", "Su riesgo de crédito", "Su sensibilidad a cambios en la tasa de interés",
+                        "Su plazo de vencimiento"
+                    ],
+                    correct: 2,
+                    explanation: "La duración mide la sensibilidad del precio de un bono a cambios en la tasa de interés."
+                }],
+                resources: [
+                    { name: "Khan Academy: Finanzas", url: "https://www.khanacademy.org/economics-finance-domain" },
+                    { name: "Investopedia: Matemáticas Financieras", url: "https://www.investopedia.com/terms/t/timevalueofmoney.asp" },
+                    { name: "Libro: Matemáticas Financieras de Villalobos", url: "https://www.amazon.com/Matem%C3%A1ticas-Financieras-Jos%C3%A9-Luis-Villalobos/dp/9702602506" }
+                ]
+            }
+        };
+
+        // Estado de la aplicación
+        var currentModule = null;
+        var currentTopic = 0;
+        var quizAnswers = {};
+        var completedExercises = new Set();
+
+        // Funciones de navegación
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function selectModule(moduleNum) {
+            try {
+                if (!modulesData[moduleNum]) {
+                    console.error('Módulo ' + moduleNum + ' no existe.');
+                    return;
+                }
+                currentModule = moduleNum;
+                currentTopic = 0;
+                quizAnswers = {};
+
+                var data = modulesData[moduleNum];
+                var modulesEl = safeGetElement('modules');
+                var contentEl = safeGetElement('moduleContent');
+                var titleEl = safeGetElement('moduleTitle');
+                var tutorMsgEl = safeGetElement('tutorModuleMessage');
+
+                modulesEl.classList.add('hidden');
+                contentEl.classList.remove('hidden');
+                titleEl.textContent = data.title;
+                tutorMsgEl.textContent = data.tutorMessage;
+
+                // Render sidebar
+                var sidebar = safeGetElement('topicSidebar');
+                sidebar.innerHTML = data.topics.map(function(topic, i) {
+                    return '<div class="sidebar-item p-3 rounded-lg cursor-pointer ' + (i === 0 ? 'active' : '') + '" onclick="selectTopic(' + i + ')">' +
+                        '<div class="text-sm font-medium ' + (i === 0 ? 'text-blue-400' : 'text-slate-300') + '">' + topic.name + '</div>' +
+                        '</div>';
+                }).join('');
+
+                renderTopic(0);
+                renderExercises();
+                renderQuiz();
+                renderResources();
+
+                document.getElementById('moduleContent').scrollIntoView({ behavior: 'smooth' });
+            } catch (e) {
+                console.error('Error en selectModule:', e);
+            }
+        }
+
+        function closeModule() {
+            try {
+                var contentEl = safeGetElement('moduleContent');
+                var modulesEl = safeGetElement('modules');
+                contentEl.classList.add('hidden');
+                modulesEl.classList.remove('hidden');
+                modulesEl.scrollIntoView({ behavior: 'smooth' });
+                currentModule = null;
+            } catch (e) {
+                console.error('Error en closeModule:', e);
+            }
+        }
+
+        function selectTopic(index) {
+            try {
+                currentTopic = index;
+                var items = document.querySelectorAll('.sidebar-item');
+                items.forEach(function(el, i) {
+                    var textDiv = el.querySelector('.text-sm');
+                    if (i === index) {
+                        el.classList.add('active');
+                        textDiv.classList.add('text-blue-400');
+                        textDiv.classList.remove('text-slate-300');
+                    } else {
+                        el.classList.remove('active');
+                        textDiv.classList.remove('text-blue-400');
+                        textDiv.classList.add('text-slate-300');
+                    }
+                });
+                renderTopic(index);
+            } catch (e) {
+                console.error('Error en selectTopic:', e);
+            }
+        }
+
+        function renderTopic(index) {
+            try {
+                var data = modulesData[currentModule];
+                if (!data) throw new Error('Módulo no encontrado');
+                var topic = data.topics[index];
+                if (!topic) throw new Error('Tema no encontrado');
+
+                var theoryEl = safeGetElement('theoryContent');
+                theoryEl.innerHTML =
+                    '<h3 class="text-xl font-bold mb-4">' + topic.name + '</h3>' +
+                    '<p class="text-slate-300 leading-relaxed mb-6">' + topic.content + '</p>' +
+                    '<div class="flex items-center gap-2 text-sm text-slate-500">' +
+                    '<span class="w-2 h-2 rounded-full bg-green-500"></span>' +
+                    '<span>Tema ' + (index + 1) + ' de ' + data.topics.length + '</span>' +
+                    '</div>';
+            } catch (e) {
+                console.error('Error en renderTopic:', e);
+            }
+        }
+
+        function renderExercises() {
+            try {
+                var data = modulesData[currentModule];
+                if (!data) throw new Error('Módulo no encontrado');
+                var container = safeGetElement('exercisesList');
+
+                container.innerHTML = data.exercises.map(function(ex, i) {
+                    var isCompleted = completedExercises.has(currentModule + '-' + i);
+                    var btnClass = isCompleted ? 'bg-green-500/20 text-green-400' : 'bg-blue-500/20 text-blue-400';
+                    var btnText = isCompleted ? '✓ Completado' : 'Marcar como completado';
+                    var difficultyDots = '';
+                    for (var d = 0; d < 3; d++) {
+                        difficultyDots += '<span class="w-2 h-2 rounded-full ' + (d < ex.difficulty ? 'bg-yellow-500' : 'bg-slate-600') + '"></span>';
+                    }
+
+                    var lang = 'python';
+                    if (ex.code.indexOf('library(') !== -1 || ex.code.indexOf('<-') !== -1 || ex.code.indexOf('data.frame') !== -1) {
+                        lang = 'r';
+                    }
+
+                    return '<div class="exercise-card glass-panel rounded-xl p-4 border border-slate-700">' +
+                        '<div class="flex items-start justify-between mb-3">' +
+                        '<div>' +
+                        '<h4 class="font-bold mb-1">' + ex.title + '</h4>' +
+                        '<p class="text-sm text-slate-400">' + ex.description + '</p>' +
+                        '</div>' +
+                        '<div class="flex gap-1">' + difficultyDots + '</div>' +
+                        '</div>' +
+                        '<div class="code-block mb-3">' +
+                        '<div class="code-header">' +
+                        '<div class="code-dot dot-red"></div>' +
+                        '<div class="code-dot dot-yellow"></div>' +
+                        '<div class="code-dot dot-green"></div>' +
+                        '<span class="text-xs text-slate-400 ml-2">' + (lang === 'r' ? 'R' : 'Python') + '</span>' +
+                        '</div>' +
+                        '<pre class="p-4 text-sm overflow-x-auto"><code class="language-' + lang + '">' + escapeHtml(ex.code) + '</code></pre>' +
+                        '</div>' +
+                        '<button onclick="markExerciseComplete(' + i + ')" class="px-4 py-2 rounded-lg text-sm font-medium transition-colors ' + btnClass + '">' +
+                        btnText +
+                        '</button>' +
+                        '</div>';
+                }).join('');
+
+                if (typeof hljs !== 'undefined') {
+                    hljs.highlightAll();
+                } else {
+                    console.warn('Highlight.js no disponible');
+                }
+            } catch (e) {
+                console.error('Error en renderExercises:', e);
+            }
+        }
+
+        function renderQuiz() {
+            try {
+                var data = modulesData[currentModule];
+                if (!data) throw new Error('Módulo no encontrado');
+                var container = safeGetElement('quizContainer');
+
+                container.innerHTML = data.quiz.map(function(q, i) {
+                    var userAnswer = quizAnswers[currentModule + '-' + i];
+                    var optionsHtml = q.options.map(function(opt, j) {
+                        var cls = 'quiz-option p-3 rounded-lg border border-slate-700';
+                        if (userAnswer === j) {
+                            cls += (j === q.correct) ? ' correct' : ' incorrect';
+                        }
+                        return '<div class="' + cls + '" onclick="selectAnswer(' + i + ', ' + j + ')">' +
+                            '<div class="flex items-center gap-3">' +
+                            '<div class="w-6 h-6 rounded-full border-2 border-slate-600 flex items-center justify-center text-xs font-bold">' +
+                            String.fromCharCode(65 + j) +
+                            '</div>' +
+                            '<span class="text-sm">' + opt + '</span>' +
+                            '</div>' +
+                            '</div>';
+                    }).join('');
+
+                    var feedback = '';
+                    if (userAnswer !== undefined) {
+                        var correct = userAnswer === q.correct;
+                        feedback = '<div class="p-3 rounded-lg ' + (correct ? 'bg-green-500/10 border border-green-500/30' :
+                                'bg-red-500/10 border border-red-500/30') + '">' +
+                            '<p class="text-sm ' + (correct ? 'text-green-400' : 'text-red-400') + '">' +
+                            (correct ? '✓ Correcto!' : '✗ Incorrecto') +
+                            '</p>' +
+                            '<p class="text-xs text-slate-400 mt-1">' + q.explanation + '</p>' +
+                            '</div>';
+                    }
+
+                    return '<div class="space-y-4">' +
+                        '<p class="font-medium">' + (i + 1) + '. ' + q.question + '</p>' +
+                        '<div class="space-y-2">' + optionsHtml + '</div>' +
+                        feedback +
+                        '</div>';
+                }).join('');
+            } catch (e) {
+                console.error('Error en renderQuiz:', e);
+            }
+        }
+
+        function renderResources() {
+            try {
+                var data = modulesData[currentModule];
+                if (!data) throw new Error('Módulo no encontrado');
+                var container = safeGetElement('resourcesList');
+                container.innerHTML = data.resources.map(function(r) {
+                    return '<a href="' + r.url + '" target="_blank" class="resource-card glass-panel rounded-xl p-3 border border-slate-700 hover:border-accent transition-all">' +
+                        '<span class="text-sm font-medium text-slate-300">' + r.name + '</span>' +
+                        '<svg class="w-4 h-4 inline ml-2 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>' +
+                        '</a>';
+                }).join('');
+            } catch (e) {
+                console.error('Error en renderResources:', e);
+            }
+        }
+
+        function selectAnswer(questionIndex, optionIndex) {
+            var key = currentModule + '-' + questionIndex;
+            if (quizAnswers[key] !== undefined) return;
+
+            quizAnswers[key] = optionIndex;
+            renderQuiz();
+
+            var data = modulesData[currentModule];
+            var allAnswered = data.quiz.every(function(_, i) {
+                return quizAnswers[currentModule + '-' + i] !== undefined;
+            });
+            if (allAnswered) {
+                var correctCount = 0;
+                data.quiz.forEach(function(q, i) {
+                    if (quizAnswers[currentModule + '-' + i] === q.correct) correctCount++;
+                });
+                if (correctCount === data.quiz.length) {
+                    createConfetti();
+                }
+            }
+            updateProgress();
+        }
+
+        function markExerciseComplete(exIndex) {
+            completedExercises.add(currentModule + '-' + exIndex);
+            renderExercises();
+            updateProgress();
+        }
+
+        function updateProgress() {
+            var totalExercises = 0;
+            for (var key in modulesData) {
+                if (modulesData.hasOwnProperty(key)) {
+                    totalExercises += modulesData[key].exercises.length;
+                }
+            }
+            var completed = completedExercises.size;
+            var progress = Math.round((completed / totalExercises) * 100);
+
+            document.getElementById('progressBar').style.width = progress + '%';
+            document.getElementById('overallProgress').textContent = progress + '%';
+
+            // Update modules count in navbar
+            var moduleCount = 0;
+            for (var m = 1; m <= 6; m++) {
+                var allEx = modulesData[m].exercises.length;
+                var doneEx = 0;
+                for (var i = 0; i < allEx; i++) {
+                    if (completedExercises.has(m + '-' + i)) doneEx++;
+                }
+                if (doneEx === allEx && allEx > 0) moduleCount++;
+            }
+            document.getElementById('streakCount').textContent = 'Módulos: ' + moduleCount + '/6';
+
+            // Update rings
+            var mathModules = [1, 2, 5]; // Cálculo, Álgebra, Geometría
+            var progModules = [3]; // Programación
+            var finModules = [4, 6]; // Contabilidad, Matemáticas Financieras
+
+            function moduleProgress(moduleList) {
+                var total = 0,
+                    done = 0;
+                moduleList.forEach(function(m) {
+                    var exs = modulesData[m].exercises;
+                    total += exs.length;
+                    exs.forEach(function(_, i) {
+                        if (completedExercises.has(m + '-' + i)) done++;
+                    });
+                });
+                return total > 0 ? Math.round((done / total) * 100) : 0;
+            }
+
+            var mathP = moduleProgress(mathModules);
+            var progP = moduleProgress(progModules);
+            var finP = moduleProgress(finModules);
+
+            document.getElementById('mathScore').textContent = mathP + '%';
+            document.getElementById('progScore').textContent = progP + '%';
+            document.getElementById('finScore').textContent = finP + '%';
+
+            // Animate rings
+            document.getElementById('mathRing').style.strokeDashoffset = 283 - (283 * mathP / 100);
+            document.getElementById('progRing').style.strokeDashoffset = 283 - (283 * progP / 100);
+            document.getElementById('finRing').style.strokeDashoffset = 283 - (283 * finP / 100);
+        }
+
+        function createConfetti() {
+            var colors = ['#C9A227', '#2563EB', '#059669', '#DC2626', '#7C3AED'];
+            for (var i = 0; i < 50; i++) {
+                var confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDelay = Math.random() * 2 + 's';
+                document.body.appendChild(confetti);
+                setTimeout(function(el) { el.remove(); }, 3000);
+            }
+        }
+
+        function escapeHtml(text) {
+            var div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function generateHeatmap() {
+            try {
+                var container = safeGetElement('activityHeatmap');
+                var days = 30;
+                var html = '';
+                for (var i = 0; i < days; i++) {
+                    var intensity = Math.random();
+                    var color;
+                    if (intensity < 0.3) color = 'bg-slate-800';
+                    else if (intensity < 0.5) color = 'bg-green-900/50';
+                    else if (intensity < 0.7) color = 'bg-green-700/50';
+                    else if (intensity < 0.9) color = 'bg-green-500/50';
+                    else color = 'bg-green-400';
+                    html += '<div class="heatmap-cell w-8 h-8 rounded ' + color + ' cursor-pointer" title="Día ' + (i + 1) + ': ' + Math.round(
+                        intensity * 100) + '% actividad"></div>';
+                }
+                container.innerHTML = html;
+            } catch (e) {
+                console.error('Error generando heatmap:', e);
+            }
+        }
+
+        // Scroll indicator
+        window.addEventListener('scroll', function() {
+            var scrollTop = document.documentElement.scrollTop;
+            var scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            var progress = (scrollTop / scrollHeight) * 100;
+            document.getElementById('scrollIndicator').style.width = progress + '%';
+        });
+
+        // Tutor messages rotation
+        var tutorMessages = [
+            "¡Bienvenido! Soy tu tutor personal. Estoy aquí para guiarte en tu preparación...",
+            "Recuerda: la constancia es clave para dominar las matemáticas y la programación.",
+            "¿Tienes dudas? No dudes en consultar los recursos recomendados.",
+            "Cada ejercicio completado te acerca más a tu meta de ser actuario.",
+            "¡Ánimo! La carrera de Actuaría es desafiante pero muy gratificante."
+        ];
+        var messageIndex = 0;
+        setInterval(function() {
+            messageIndex = (messageIndex + 1) % tutorMessages.length;
+            var msg = document.getElementById('tutorMessage');
+            msg.style.opacity = '0';
+            setTimeout(function() {
+                msg.textContent = tutorMessages[messageIndex];
+                msg.style.opacity = '1';
+            }, 300);
+        }, 5000);
+
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', function() {
+            generateHeatmap();
+            if (typeof hljs !== 'undefined') {
+                hljs.highlightAll();
+            } else {
+                console.warn('Highlight.js no disponible al inicio');
+            }
+            updateProgress();
+        });
+    </script>
+</body>
+</html>
